@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Travel Workout">
+<title>Travel Workout</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f0e8;
+  --surface:#ffffff;
+  --surface2:#faf7f2;
+  --border:#ddd5c5;
+  --border2:#c8bfaf;
+  --text:#1a1510;
+  --muted:#6a5c48;
+  --dim:#9a8c7a;
+  --amber:#c47820;
+  --rust:#b04010;
+  --green:#2a7a40;
+  --red:#b03020;
+  --blue:#1a60a0;
+}
+html,body{min-height:100%;background:var(--bg);color:var(--text);font-family:'DM Mono','Courier New',monospace;-webkit-font-smoothing:antialiased}
+#app{background:var(--bg);min-height:100vh}
+
+/* header */
+header{background:var(--surface);border-bottom:2px solid var(--border2);padding:16px 20px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.hi{max-width:700px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.15em;color:var(--amber)}
+.logo-sub{font-size:11px;color:var(--muted);letter-spacing:.1em;margin-top:1px}
+.tabs{display:flex;gap:8px}
+.tab{background:none;border:2px solid var(--border2);color:var(--muted);padding:8px 16px;border-radius:6px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;cursor:pointer;transition:all .15s;font-weight:500}
+.tab.active{background:var(--amber);border-color:var(--amber);color:#fff}
+
+main{max-width:700px;margin:0 auto;padding:20px 18px 60px;background:var(--bg)}
+
+/* ── REFERENCE ── */
+.ex-card{background:var(--surface);border:2px solid var(--border);border-left:5px solid var(--amber);border-radius:10px;padding:20px 20px 16px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.ex-top{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.ex-num{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:.2em;color:var(--amber)}
+.ex-name{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.06em;color:var(--text);line-height:1}
+.ex-sets-label{font-size:13px;color:var(--muted);margin-left:auto;white-space:nowrap;font-weight:500}
+.ex-prescription{font-size:15px;color:var(--rust);font-weight:500;margin-bottom:10px;letter-spacing:.02em}
+.ex-cue{font-size:14px;color:var(--muted);line-height:1.65;padding:12px 14px;background:var(--surface2);border-radius:7px;border:1px solid var(--border)}
+.ex-arrow{text-align:center;font-size:13px;color:var(--dim);letter-spacing:.08em;margin:6px 0 2px;text-transform:uppercase}
+
+.rules-card{background:var(--surface);border:2px solid var(--border);border-radius:10px;padding:18px 20px;margin-bottom:18px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.rules-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:.12em;color:var(--text);margin-bottom:12px}
+.rule{display:flex;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--muted);line-height:1.5}
+.rule:last-child{border-bottom:none;padding-bottom:0}
+.rule-dot{color:var(--amber);flex-shrink:0;font-size:16px;line-height:1.3}
+
+.start-btn{background:var(--amber);color:#fff;border:none;border-radius:8px;padding:18px;width:100%;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.15em;cursor:pointer;transition:filter .15s;box-shadow:0 2px 8px rgba(196,120,32,.3)}
+.start-btn:hover{filter:brightness(1.08)}
+.start-btn:active{transform:scale(.99)}
+
+/* ── READY ── */
+#view-ready{display:none}
+.ready-card{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:32px 24px;margin-bottom:14px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.ready-title{font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:.12em;color:var(--amber);margin-bottom:6px}
+.ready-sub{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.6}
+.ready-stats{display:flex;gap:20px;justify-content:center;margin-bottom:28px;flex-wrap:wrap}
+.rs-v{font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--text);letter-spacing:.1em}
+.rs-l{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.big-start{background:var(--amber);color:#fff;border:none;border-radius:10px;padding:20px;width:100%;font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.15em;cursor:pointer;box-shadow:0 3px 10px rgba(196,120,32,.3);transition:filter .15s}
+.big-start:hover{filter:brightness(1.08)}
+.big-start:active{transform:scale(.98)}
+.back-ref{background:none;border:2px solid var(--border2);color:var(--muted);border-radius:6px;padding:11px;width:100%;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;cursor:pointer;margin-top:10px}
+
+/* ── WORKOUT ── */
+#view-workout{display:none}
+
+/* Exercise card in workout mode */
+.workout-ex-card{background:var(--surface);border:2px solid var(--border);border-left:6px solid var(--amber);border-radius:12px;padding:24px 20px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.wex-step{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);margin-bottom:8px;font-weight:500}
+.wex-name{font-family:'Bebas Neue',sans-serif;font-size:40px;letter-spacing:.06em;color:var(--text);line-height:1;margin-bottom:4px}
+.wex-prescription{font-size:18px;color:var(--rust);font-weight:500;margin-bottom:14px}
+.wex-cue{font-size:14px;color:var(--muted);line-height:1.65;padding:12px 14px;background:var(--surface2);border-radius:7px;border:1px solid var(--border);margin-bottom:16px}
+
+/* Set tracker */
+.set-tracker{margin-bottom:16px}
+.set-tracker-label{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.set-rows{display:flex;flex-direction:column;gap:8px}
+.set-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:8px;border:2px solid var(--border);background:var(--surface2);cursor:pointer;transition:all .15s}
+.set-row.active{border-color:var(--amber);background:#fff8ee}
+.set-row.completed{border-color:var(--green);background:#f0faf3}
+.set-row-num{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--dim);width:30px;flex-shrink:0}
+.set-row.active .set-row-num{color:var(--amber)}
+.set-row.completed .set-row-num{color:var(--green)}
+.set-row-label{flex:1;font-size:15px;color:var(--muted)}
+.set-row.active .set-row-label{color:var(--text);font-weight:500}
+.set-row.completed .set-row-label{color:var(--green)}
+.set-row-check{font-size:22px;opacity:0;transition:opacity .15s}
+.set-row.completed .set-row-check{opacity:1}
+
+/* Timed set row */
+.timed-set-row{display:flex;flex-direction:column;gap:0}
+.timer-inline{display:flex;align-items:center;gap:12px;margin-top:8px}
+.timer-inline-num{font-family:'Bebas Neue',sans-serif;font-size:36px;color:var(--amber);line-height:1;min-width:48px}
+.timer-inline-bar{flex:1;height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.timer-inline-fill{height:100%;background:var(--amber);border-radius:4px;transition:width .9s linear}
+.timer-btn{background:var(--amber);color:#fff;border:none;border-radius:6px;padding:8px 16px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.06em;cursor:pointer}
+.timer-btn.done-btn{background:var(--green)}
+
+/* Nav controls */
+.workout-nav{display:flex;gap:10px;margin-bottom:12px}
+.nav-btn{flex:1;border:2px solid var(--border2);background:var(--surface);color:var(--muted);border-radius:6px;padding:12px;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.06em;cursor:pointer;transition:all .15s}
+.nav-btn:hover{border-color:var(--amber);color:var(--amber)}
+.nav-btn.next-btn{background:var(--amber);border-color:var(--amber);color:#fff;font-weight:500}
+.nav-btn.next-btn:disabled{background:var(--border);border-color:var(--border);color:var(--dim);cursor:default}
+
+/* Progress */
+.prog-wrap{background:var(--surface);border:2px solid var(--border);border-radius:8px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.prog-label{font-size:13px;color:var(--muted);white-space:nowrap;font-weight:500}
+.prog-track{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:var(--amber);border-radius:3px;transition:width .4s}
+.prog-next{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+
+.end-btn{background:none;border:2px solid var(--border2);color:var(--muted);border-radius:6px;padding:12px;width:100%;font-family:'DM Mono',monospace;font-size:12px;letter-spacing:.08em;cursor:pointer;margin-top:4px}
+
+/* Done */
+#done-screen{display:none;background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:52px 24px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.done-title{font-family:'Bebas Neue',sans-serif;font-size:56px;color:var(--green);letter-spacing:.1em;margin-bottom:8px}
+.done-sub{font-size:16px;color:var(--muted);margin-bottom:28px}
+.done-back{background:var(--amber);color:#fff;border:none;border-radius:6px;padding:14px 36px;font-family:'DM Mono',monospace;font-size:14px;letter-spacing:.08em;cursor:pointer}
+
+/* Audio legend */
+.aleg{background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:9px 14px;margin-bottom:12px;display:flex;gap:18px;flex-wrap:wrap}
+.ali{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="hi">
+      <div>
+        <div class="logo">TRAVEL WORKOUT</div>
+        <div class="logo-sub">NO EQUIPMENT — ANYWHERE</div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="tab-ref" onclick="goRef()">REFERENCE</button>
+        <button class="tab" id="tab-work" onclick="goReady()">WORKOUT</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- REFERENCE -->
+    <div id="view-ref">
+      <div id="ex-list"></div>
+      <div class="rules-card">
+        <div class="rules-title">THE RULES</div>
+        <div class="rule"><span class="rule-dot">▸</span><span>Complete all sets of each exercise before moving to the next</span></div>
+        <div class="rule"><span class="rule-dot">▸</span><span>Rest 60–90 seconds between sets — keep it moving</span></div>
+        <div class="rule"><span class="rule-dot">▸</span><span>Comfortable effort only — don't grind to failure</span></div>
+      </div>
+      <button class="start-btn" onclick="goReady()">GO TO WORKOUT →</button>
+    </div>
+
+    <!-- READY -->
+    <div id="view-ready">
+      <div class="ready-card">
+        <div class="ready-title">READY TO GO?</div>
+        <div class="ready-sub">Complete each exercise fully before moving on.<br>Rest 60–90 seconds between sets.</div>
+        <div class="ready-stats">
+          <div><div class="rs-v">4</div><div class="rs-l">exercises</div></div>
+          <div><div class="rs-v">~15</div><div class="rs-l">minutes</div></div>
+          <div><div class="rs-v">0</div><div class="rs-l">equipment</div></div>
+        </div>
+        <button class="big-start" onclick="beginWorkout()">START WORKOUT</button>
+      </div>
+      <button class="back-ref" onclick="goRef()">← BACK TO REFERENCE</button>
+    </div>
+
+    <!-- WORKOUT -->
+    <div id="view-workout">
+      <div id="done-screen">
+        <div class="done-title">DONE</div>
+        <div class="done-sub">4 exercises complete. Good work.</div>
+        <button class="done-back" onclick="goRef()">BACK TO REFERENCE</button>
+      </div>
+      <div id="active-workout"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────
+// timed: true means show timer per set. reps: shown as label.
+const EXERCISES = [
+  {
+    name: "Push-Ups",
+    accent: "#c47820",
+    prescription: "3 sets to comfortable failure",
+    sets: 3,
+    timed: false,
+    setLabel: "Set to comfortable failure — stop before form breaks",
+    cue: "Full push-ups on your toes, hands slightly wider than shoulder-width. Lower chest to the floor with control, press back up. Stop before form breaks down — don't grind through bad reps."
+  },
+  {
+    name: "Bodyweight Squats",
+    accent: "#b04010",
+    prescription: "3 sets of 20 reps",
+    sets: 3,
+    timed: false,
+    setLabel: "20 reps",
+    cue: "Feet shoulder-width apart, toes slightly out. Lower until thighs are parallel to the floor, keeping chest tall. Drive through your heels to stand. Steady, controlled pace."
+  },
+  {
+    name: "Plank Hold",
+    accent: "#1a60a0",
+    prescription: "3 sets of 30–45 seconds",
+    sets: 3,
+    timed: true,
+    dur: 40,
+    setLabel: "30–45 seconds",
+    cue: "Forearms on the floor, elbows under shoulders. Body in a straight line from head to heels. Squeeze your core and glutes. Don't let your hips sag or pike up."
+  },
+  {
+    name: "Burpees",
+    accent: "#b04010",
+    prescription: "2 sets of 10",
+    sets: 2,
+    timed: false,
+    setLabel: "10 reps",
+    cue: "Stand, drop hands to floor, jump feet back to plank, perform a push-up, jump feet forward, then jump up with arms overhead. Control the landing. Move at a pace you can sustain for all 10."
+  },
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────
+let exIdx = 0;
+let setStates = []; // per exercise: array of "pending"|"active"|"done"
+let timerLeft = 0;
+let timerTotal = 0;
+let timerRunning = false;
+let timerPaused = false;
+let timerIvl = null;
+let timerSi = -1; // which set index is currently timing
+let timerOnTick = null;
+let timerOnDone = null;
+let actx = null;
+
+// ── AUDIO ─────────────────────────────────────────────────────────────
+function initAudio() {
+  if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+  if (actx.state==="suspended") actx.resume();
+}
+function beep(freq,dur,gain,delay){
+  if(!actx)return;
+  try{
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.connect(g);g.connect(actx.destination);
+    o.type="sine";o.frequency.value=freq;
+    const t=actx.currentTime+(delay||0);
+    g.gain.setValueAtTime(0.001,t);
+    g.gain.linearRampToValueAtTime(gain||0.4,t+0.015);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.start(t);o.stop(t+dur+0.05);
+  }catch(_){}
+}
+function playGo()   { beep(880,0.15,0.45); beep(1200,0.2,0.5,0.18); }
+function playDone() { beep(660,0.15,0.4); beep(880,0.25,0.5,0.15); }
+function playTick() { beep(720,0.07,0.2); }
+
+// ── TIMER ─────────────────────────────────────────────────────────────
+function clearTimer() { if(timerIvl){clearInterval(timerIvl);timerIvl=null;} }
+
+function startTimer(dur, onTick, onDone) {
+  clearTimer();
+  timerLeft = timerLeft > 0 && timerPaused ? timerLeft : dur; // resume from where left off
+  timerTotal = timerTotal > 0 && timerPaused ? timerTotal : dur;
+  timerOnTick = onTick;
+  timerOnDone = onDone;
+  timerRunning = true;
+  timerPaused = false;
+  timerIvl = setInterval(()=>{
+    timerLeft--;
+    if (timerLeft <= 3 && timerLeft > 0) playTick();
+    onTick(timerLeft, timerTotal);
+    if (timerLeft <= 0) {
+      clearTimer();
+      timerRunning = false;
+      onDone();
+    }
+  }, 1000);
+}
+
+// ── WORKOUT LOGIC ─────────────────────────────────────────────────────
+function initStates() {
+  setStates = EXERCISES.map(ex => Array(ex.sets).fill("pending"));
+  setStates[0][0] = "active";
+}
+
+function getActiveSet(ei) {
+  if (ei >= EXERCISES.length) return -1;
+  return setStates[ei].findIndex(s => s === "active");
+}
+
+function allSetsComplete(ei) {
+  return setStates[ei].every(s => s === "done");
+}
+
+function markSetDone(ei, si) {
+  clearTimer();
+  timerRunning = false;
+  setStates[ei][si] = "done";
+  playDone();
+  // Activate next set in same exercise
+  if (si + 1 < EXERCISES[ei].sets) {
+    setStates[ei][si+1] = "active";
+  }
+  renderWorkout();
+}
+
+function canAdvance() {
+  return allSetsComplete(exIdx);
+}
+
+function nextExercise() {
+  clearTimer();
+  if (exIdx + 1 >= EXERCISES.length) {
+    showDone();
+    return;
+  }
+  exIdx++;
+  // Activate first set
+  setStates[exIdx][0] = "active";
+  renderWorkout();
+}
+
+function prevExercise() {
+  clearTimer();
+  if (exIdx === 0) return;
+  // Reset current exercise states
+  setStates[exIdx] = Array(EXERCISES[exIdx].sets).fill("pending");
+  exIdx--;
+  // Reset previous exercise — reactivate first set
+  setStates[exIdx] = Array(EXERCISES[exIdx].sets).fill("pending");
+  setStates[exIdx][0] = "active";
+  renderWorkout();
+}
+
+function showDone() {
+  clearTimer();
+  document.getElementById("active-workout").style.display = "none";
+  document.getElementById("done-screen").style.display = "block";
+}
+
+// ── RENDER WORKOUT ────────────────────────────────────────────────────
+function renderWorkout() {
+  const ex = EXERCISES[exIdx];
+  const activeSet = getActiveSet(exIdx);
+  const allDone = canAdvance();
+  const isLast = exIdx === EXERCISES.length - 1;
+
+  let html = `
+    <div class="workout-ex-card" style="border-left-color:${ex.accent}">
+      <div class="wex-step" style="color:${ex.accent}">EXERCISE ${exIdx+1} OF ${EXERCISES.length}</div>
+      <div class="wex-name">${ex.name}</div>
+      <div class="wex-prescription" style="color:${ex.accent}">${ex.prescription}</div>
+      <div class="wex-cue">${ex.cue}</div>
+      <div class="set-tracker">
+        <div class="set-tracker-label">SETS</div>
+        <div class="set-rows" id="set-rows">
+  `;
+
+  ex.sets && Array.from({length: ex.sets}, (_, si) => {
+    const state = setStates[exIdx][si];
+    const isActive = state === "active";
+    const isDone = state === "done";
+    html += `<div class="set-row ${isActive?'active':''} ${isDone?'completed':''}" id="set-row-${si}">
+      <div class="set-row-num">${si+1}</div>`;
+
+    if (ex.timed && isActive) {
+      // Timed set — show inline timer
+      html += `<div style="flex:1">
+        <div class="set-row-label">Hold for ${ex.setLabel}</div>
+        <div class="timer-inline" id="timer-inline-${si}">
+          <div class="timer-inline-num" id="timer-num-${si}">${ex.dur}</div>
+          <div class="timer-inline-bar"><div class="timer-inline-fill" id="timer-fill-${si}" style="width:0%"></div></div>
+          <button class="timer-btn" id="timer-start-btn-${si}" onclick="startTimedSet(${si})"
+            style="background:${ex.accent}">START</button>
+          <button class="timer-btn" id="timer-pause-btn-${si}" onclick="pauseTimedSet(${si})"
+            style="display:none;background:#6a5c48">PAUSE</button>
+        </div>
+      </div>`;
+    } else {
+      html += `<div class="set-row-label">${isDone ? 'Complete ✓' : (isActive ? ex.setLabel : ex.setLabel)}</div>`;
+    }
+
+    if (!ex.timed) {
+      html += `<div class="set-row-check">✓</div>`;
+      if (isActive) {
+        html += `</div><div style="margin-top:6px;padding:0 2px">
+          <button onclick="markSetDone(${exIdx},${si})" style="background:${ex.accent};color:#fff;border:none;border-radius:6px;padding:10px 20px;font-family:'DM Mono',monospace;font-size:13px;letter-spacing:.06em;cursor:pointer;width:100%">DONE — NEXT SET →</button>
+        </div>`;
+      } else {
+        html += `</div>`;
+      }
+    } else {
+      if (isDone) {
+        html += `<div class="set-row-check">✓</div>`;
+      }
+      html += `</div>`;
+    }
+  });
+
+  html += `</div></div></div>`;
+
+  // Progress + nav
+  const pct = (exIdx / EXERCISES.length * 100);
+  const nextName = exIdx < EXERCISES.length - 1 ? EXERCISES[exIdx+1].name : "";
+  html += `
+    <div class="prog-wrap">
+      <div class="prog-label">Ex ${exIdx+1} / ${EXERCISES.length}</div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+      <div class="prog-next">${nextName ? 'next: '+nextName : ''}</div>
+    </div>
+    <div class="workout-nav">
+      <button class="nav-btn" onclick="prevExercise()" ${exIdx===0?'disabled':''}>← PREV</button>
+      <button class="nav-btn next-btn" onclick="nextExercise()" ${!allDone?'disabled':''}>
+        ${isLast && allDone ? 'FINISH ✓' : 'NEXT EXERCISE →'}
+      </button>
+    </div>
+    <button class="end-btn" onclick="goRef()">END WORKOUT</button>
+  `;
+
+  document.getElementById("active-workout").innerHTML = html;
+}
+
+function startTimedSet(si) {
+  initAudio();
+  playGo();
+  const ex = EXERCISES[exIdx];
+  timerSi = si;
+  timerPaused = false;
+
+  // Hide start button, show pause button
+  const startBtn = document.getElementById(`timer-start-btn-${si}`);
+  if (startBtn) startBtn.style.display = "none";
+  const pauseBtn = document.getElementById(`timer-pause-btn-${si}`);
+  if (pauseBtn) { pauseBtn.style.display = "inline-block"; pauseBtn.textContent = "PAUSE"; pauseBtn.style.background = "#6a5c48"; }
+
+  startTimer(ex.dur,
+    (left, total) => {
+      const numEl = document.getElementById(`timer-num-${si}`);
+      const fillEl = document.getElementById(`timer-fill-${si}`);
+      if (numEl) numEl.textContent = left;
+      if (fillEl) fillEl.style.width = ((total - left) / total * 100) + "%";
+    },
+    () => {
+      playDone();
+      const pauseBtn = document.getElementById(`timer-pause-btn-${si}`);
+      if (pauseBtn) pauseBtn.style.display = "none";
+      const inlineEl = document.getElementById(`timer-inline-${si}`);
+      if (inlineEl) {
+        inlineEl.innerHTML = `<button class="timer-btn done-btn" onclick="markSetDone(${exIdx},${si})">SET COMPLETE →</button>`;
+      }
+    }
+  );
+}
+
+function pauseTimedSet(si) {
+  if (timerRunning && !timerPaused) {
+    // Pause
+    clearTimer();
+    timerRunning = false;
+    timerPaused = true;
+    const pauseBtn = document.getElementById(`timer-pause-btn-${si}`);
+    if (pauseBtn) { pauseBtn.textContent = "RESUME"; pauseBtn.style.background = "#2a7a40"; }
+  } else if (timerPaused) {
+    // Resume
+    initAudio();
+    const ex = EXERCISES[exIdx];
+    const pauseBtn = document.getElementById(`timer-pause-btn-${si}`);
+    if (pauseBtn) { pauseBtn.textContent = "PAUSE"; pauseBtn.style.background = "#6a5c48"; }
+    startTimer(ex.dur,
+      (left, total) => {
+        const numEl = document.getElementById(`timer-num-${si}`);
+        const fillEl = document.getElementById(`timer-fill-${si}`);
+        if (numEl) numEl.textContent = left;
+        if (fillEl) fillEl.style.width = ((total - left) / total * 100) + "%";
+      },
+      () => {
+        playDone();
+        const pauseBtn = document.getElementById(`timer-pause-btn-${si}`);
+        if (pauseBtn) pauseBtn.style.display = "none";
+        const inlineEl = document.getElementById(`timer-inline-${si}`);
+        if (inlineEl) {
+          inlineEl.innerHTML = `<button class="timer-btn done-btn" onclick="markSetDone(${exIdx},${si})">SET COMPLETE →</button>`;
+        }
+      }
+    );
+  }
+}
+
+// ── REFERENCE RENDER ──────────────────────────────────────────────────
+function renderRef() {
+  document.getElementById("ex-list").innerHTML = EXERCISES.map((ex, i) => `
+    <div class="ex-card" style="border-left-color:${ex.accent}">
+      <div class="ex-top">
+        <div class="ex-num" style="color:${ex.accent}">EXERCISE ${i+1}</div>
+        <div class="ex-name">${ex.name}</div>
+        <div class="ex-sets-label">${ex.sets} sets</div>
+      </div>
+      <div class="ex-prescription" style="color:${ex.accent}">${ex.prescription}</div>
+      <div class="ex-cue">${ex.cue}</div>
+    </div>
+    ${i < EXERCISES.length-1 ? '<div class="ex-arrow">↓ 60–90 sec rest</div>' : ''}
+  `).join("");
+}
+
+// ── VIEW SWITCHING ────────────────────────────────────────────────────
+function show(v) {
+  ["ref","ready","workout"].forEach(id => {
+    document.getElementById("view-"+id).style.display = id===v?"block":"none";
+  });
+  document.getElementById("tab-ref").classList.toggle("active", v==="ref");
+  document.getElementById("tab-work").classList.toggle("active", v==="workout"||v==="ready");
+}
+
+function goRef() {
+  clearTimer();
+  document.getElementById("active-workout").style.display="block";
+  document.getElementById("done-screen").style.display="none";
+  show("ref");
+}
+
+function goReady() {
+  clearTimer();
+  document.getElementById("active-workout").style.display="block";
+  document.getElementById("done-screen").style.display="none";
+  show("ready");
+}
+
+function beginWorkout() {
+  initAudio();
+  exIdx = 0;
+  initStates();
+  show("workout");
+  renderWorkout();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+renderRef();
+goReady();
+</script>
+</body>
+</html>
